@@ -1,0 +1,8 @@
+name: assessments
+description: Tests and checks. Empty stub.
+publish_to: none
+resolution: workspace
+version: 0.0.1
+
+environment:
+  sdk: ^3.14.3

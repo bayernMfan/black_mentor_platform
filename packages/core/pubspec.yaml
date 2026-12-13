@@ -1,0 +1,8 @@
+name: core
+description: Shared types for Black Mentor. Empty until two modules need the same type.
+publish_to: none
+resolution: workspace
+version: 0.0.1
+
+environment:
+  sdk: ^3.14.3
