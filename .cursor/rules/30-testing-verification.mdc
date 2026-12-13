@@ -1,0 +1,16 @@
+---
+description: Verification, testing discipline, and proof standards for Dart and Flutter
+globs:
+  - "**/*_test.dart"
+  - "**/test/**"
+  - "**/integration_test/**"
+alwaysApply: false
+---
+
+# Testing & Verification
+
+- Never claim a fix or feature works without running `dart analyze` and the relevant `flutter test` / Melos test suite and inspecting the full output.
+- Start with obvious lie-detector checks: valid/ideal inputs must succeed 100%, invalid/garbage inputs must fail cleanly, and invariants (counts, totals, state transitions) must hold.
+- Write as few tests as possible with maximum behavioral coverage—test real end-to-end flows and observable behavior, not implementation details or trivial mocks.
+- When fixing a bug or refactoring, compare before vs after behavior explicitly so regressions cannot slip in.
+- State clearly what was tested and what was NOT tested (e.g., unit-tested only vs verified on iOS/Android emulator).

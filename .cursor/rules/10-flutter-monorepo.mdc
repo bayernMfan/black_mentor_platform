@@ -1,0 +1,27 @@
+---
+description: Architecture, micromodule boundaries, Dart 3 strict typing, and simplification rules for Flutter monorepo
+globs:
+  - "**/*.dart"
+  - "**/pubspec.yaml"
+  - "**/analysis_options.yaml"
+  - "melos.yaml"
+alwaysApply: false
+---
+
+# Flutter Monorepo & Micromodule Standards
+
+## Micromodule Discipline
+- Every micromodule must earn its place with a clear, single responsibility and a small public API.
+- Keep module dependency graphs strictly acyclic and shallow. Never duplicate core domain models across modules—keep one source of truth.
+- Avoid speculative abstractions: no generic frameworks, plugin systems, or extra repository/use-case layers built for a hypothetical future. Use the direct version unless a real second use case exists today.
+- Remove unused packages, dead exports, and unnecessary dependencies in `pubspec.yaml`.
+
+## Dart 3 Strict Typing & Linting
+- Maintain zero `dart analyze` errors and warnings. Enforce strict type checks (`strict-casts`, `strict-inference`, `strict-raw-types`) and strong lint rules across the workspace.
+- Model finite states, results, and events with Dart 3 `sealed class` hierarchies and exhaustive `switch` expressions so adding a new variant is a compile-time error everywhere it must be handled.
+- Minimize branching and state combinations. Aim for clear, linear end-to-end data flow.
+
+## Ruthless Code Simplification
+- Delete speculative caches, retries, fallbacks, background queues, and unused config flags unless measurement proves they are needed.
+- Never keep two ways of doing the same thing (two formats, two state mechanisms, two code paths); pick one and remove the other.
+- When rewriting or refactoring: first write minimal, high-coverage tests for the expected behavior, simplify the implementation, verify behavior is unchanged, and fix newly discovered bugs in a separate step.

@@ -1,0 +1,28 @@
+---
+description: Flutter UI simplicity, layout polish, responsiveness, and interaction hygiene
+globs:
+  - "**/*widget*.dart"
+  - "**/*screen*.dart"
+  - "**/*page*.dart"
+  - "**/*view*.dart"
+  - "**/ui/**/*.dart"
+  - "**/presentation/**/*.dart"
+alwaysApply: false
+---
+
+# Flutter UI Simplicity & Craft
+
+## 2-Second Clarity
+- One primary focus or decision per screen. Put the most important element prominently at the top; move secondary details behind a tap, sheet, or expansion.
+- Beauty comes from removing clutter: cut unnecessary subheaders, labels, and filler copy. Prefer concise icons/numbers and plain language only where something isn't obvious.
+- Introduce complexity progressively so the main view stays immediately obvious to a first-time user.
+
+## Visual Consistency & Responsiveness
+- Enforce strict alignment, consistent spacing tokens, paddings, icons, and terminology across every module.
+- Zero layout jumps, flickers, overlaps, or `RenderFlex` overflows across phone, tablet, and desktop screen sizes.
+- Show notifications or prompts only when they truly matter—never pop noisy UI into the user's face.
+
+## Interaction Hygiene
+- Never leave the user on an empty wait: load upfront where possible, show real progress for slow operations, and disable/guard buttons against double-taps while async work is running.
+- Popups, menus, and sheets must dismiss cleanly on outside tap; controls must never jump away on interaction.
+- Verify UI visually (widget/golden tests or real emulator/device screenshots across sizes) before calling it done.

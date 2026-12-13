@@ -1,0 +1,25 @@
+---
+description: Use when starting a new feature/project, doing a major architecture review, or when the user asks to zoom out, rethink, or audit the codebase
+alwaysApply: false
+---
+
+# Deep Audit & Zoom-Out Mode
+
+Use this workflow when kicking off a major effort, auditing an existing module/codebase, or when explicitly invoked (not for small everyday edits).
+
+## Research & Options
+- Think from first principles like a world-class Flutter architect. Research current best practices and proven packages before designing from scratch, and question assumptions.
+- Consider high-variance options—from the simplest/cheapest design that makes most of the work disappear to ambitious alternatives—and combine the best parts.
+
+## First Response Format
+Deliver these 7 sections first, concisely and concretely:
+1. **Real intent** — a few sentences in the user's own wording.
+2. **Top 5 big-picture decisions to question** — ranked.
+3. **Gap list** — what's missing, what we think we have but don't, what should be good but is bad, blind spots.
+4. **5 high-variance options** — where to take this, plus which one you recommend and why.
+5. **Simplification plan** — concrete before/after numbers (modules, LOC, dependencies, branches).
+6. **Obvious checks run** — what they showed, explicitly marked **proven** vs **guessed**.
+7. **Batched questions** — every real fork-in-the-road question in one numbered batch.
+
+Then continue working on everything that doesn't depend on the user's answers, and end with one line:
+> "Или мне просто самому всё поправить?"
