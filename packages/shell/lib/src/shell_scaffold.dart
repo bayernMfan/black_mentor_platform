@@ -4,14 +4,23 @@ import 'package:material_ui/material_ui.dart';
 
 import 'mentor_colors.dart';
 
+class ShellTab {
+  const ShellTab({required this.label, required this.icon});
+
+  final String label;
+  final IconData icon;
+}
+
 class ShellScaffold extends StatelessWidget {
   const ShellScaffold({
+    required this.tabs,
     required this.selectedIndex,
     required this.onSelect,
     required this.child,
     super.key,
   });
 
+  final List<ShellTab> tabs;
   final int selectedIndex;
   final ValueChanged<int> onSelect;
   final Widget child;
@@ -35,18 +44,13 @@ class ShellScaffold extends StatelessWidget {
                 height: 49,
                 child: Row(
                   children: [
-                    _Tab(
-                      label: 'Курсы',
-                      icon: Icons.grid_view_rounded,
-                      selected: selectedIndex == 0,
-                      onTap: () => onSelect(0),
-                    ),
-                    _Tab(
-                      label: 'Профиль',
-                      icon: Icons.person_outline,
-                      selected: selectedIndex == 1,
-                      onTap: () => onSelect(1),
-                    ),
+                    for (var index = 0; index < tabs.length; index++)
+                      _Tab(
+                        label: tabs[index].label,
+                        icon: tabs[index].icon,
+                        selected: selectedIndex == index,
+                        onTap: () => onSelect(index),
+                      ),
                   ],
                 ),
               ),
@@ -84,6 +88,8 @@ class _Tab extends StatelessWidget {
             const SizedBox(height: 4),
             Text(
               label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 fontSize: 10,
                 fontWeight: FontWeight.w500,

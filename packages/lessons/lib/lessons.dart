@@ -1,2 +1,2 @@
-/// A lesson inside a course. Empty stub.
-library;
+export 'src/lesson.dart';
+export 'src/lessons_list.dart';

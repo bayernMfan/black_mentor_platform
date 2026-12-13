@@ -13,5 +13,7 @@ dependencies:
   material_ui: ^1.1.0
   materials:
     path: ../materials
+  lessons:
+    path: ../lessons
   shell:
     path: ../shell

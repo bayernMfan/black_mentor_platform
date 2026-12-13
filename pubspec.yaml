@@ -22,6 +22,20 @@ dependencies:
     path: packages/profile
   shell:
     path: packages/shell
+  mentorship:
+    path: packages/mentorship
+  mentors:
+    path: packages/mentors
+  sessions:
+    path: packages/sessions
+  messages:
+    path: packages/messages
+  goals:
+    path: packages/goals
+  assistant:
+    path: packages/assistant
+  assessments:
+    path: packages/assessments
 
 dev_dependencies:
   flutter_test:

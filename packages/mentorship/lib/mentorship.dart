@@ -1,2 +1,2 @@
-/// Mentor–learner pair and learning path. Empty stub.
-library;
+export 'src/current_pair.dart';
+export 'src/pair_banner.dart';

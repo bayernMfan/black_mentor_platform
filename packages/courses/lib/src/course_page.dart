@@ -1,3 +1,4 @@
+import 'package:lessons/lessons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:materials/materials.dart';
 import 'package:shell/shell.dart';
@@ -6,10 +7,16 @@ import 'course.dart';
 import 'course_catalog.dart';
 
 class CoursePage extends StatelessWidget {
-  const CoursePage({required this.courseId, required this.onBack, super.key});
+  const CoursePage({
+    required this.courseId,
+    required this.onBack,
+    required this.onOpenQuiz,
+    super.key,
+  });
 
   final String courseId;
   final VoidCallback onBack;
+  final VoidCallback onOpenQuiz;
 
   @override
   Widget build(BuildContext context) {
@@ -66,6 +73,25 @@ class CoursePage extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               const Text(
+                                'Уроки',
+                                style: TextStyle(
+                                  fontSize: 20,
+                                  height: 1.2,
+                                  fontWeight: FontWeight.w600,
+                                  color: MentorColors.ink,
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              LessonsList(courseId: course.id),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 20),
+                        _Panel(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const Text(
                                 'Материалы',
                                 style: TextStyle(
                                   fontSize: 20,
@@ -79,6 +105,8 @@ class CoursePage extends StatelessWidget {
                             ],
                           ),
                         ),
+                        const SizedBox(height: 20),
+                        MentorButton(label: 'Пробный тест', onPressed: onOpenQuiz),
                       ],
                     ),
                   ),
