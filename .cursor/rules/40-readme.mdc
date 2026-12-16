@@ -1,0 +1,29 @@
+---
+description: Update README.md in the same change when product scope, features, architecture, stack, or how to run the app changes
+alwaysApply: true
+---
+
+# README stays current
+
+No git hook and no webhook. A hook cannot judge whether a change is architectural. The agent making the change decides, and updates `README.md` in that same change when the criteria below match.
+
+`README.md` is Russian. Keep it Russian. Describe only what the repository contains. Where something is not built, say so. Do not document a feature, role, or module that is not in the tree.
+
+## Update the README when the change does any of this
+
+- Product scope: what the product is, who it is for, roles, or what is in or out of scope.
+- Features: a user-visible capability is added, removed, or its behavior changes.
+- Architecture: structure, module boundaries, navigation, state, data flow, or where a backend boundary sits.
+- Stack: language, SDK constraint, framework, a dependency the app is built on, or a platform target.
+- How to run or test: commands, required SDK, environment, or entry points.
+
+When the «Текущий статус» section changes, set its date to the day of the change in Europe/Moscow.
+
+## Leave the README unchanged for
+
+- A small refactor that does not change behavior, structure, stack, or how to run the app.
+- A bugfix that restores behavior the README already describes.
+- Formatting, comments, and tests that only cover behavior already documented.
+- A dependency bump that does not change how the app runs or what it can do.
+
+Small refactors and bugfixes do not require a README edit.
