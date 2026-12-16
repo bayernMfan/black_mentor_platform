@@ -1,3 +1,4 @@
+import 'package:courses/courses.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mentorship/mentorship.dart';
 import 'package:sessions/sessions.dart';
@@ -6,22 +7,17 @@ import 'package:shell/shell.dart';
 import 'mentor.dart';
 
 class MentorsPage extends StatelessWidget {
-  const MentorsPage({
-    required this.onOpen,
-    required this.onMessages,
-    required this.onGoals,
-    super.key,
-  });
+  const MentorsPage({required this.onOpen, super.key});
 
   final ValueChanged<String> onOpen;
-  final VoidCallback onMessages;
-  final VoidCallback onGoals;
 
   @override
   Widget build(BuildContext context) {
-    final Mentor? paired = mentorById(CurrentPair.mentorId);
+    final Mentor? lead = mentorById(CurrentPair.mentorId);
     final MentorSession? next = nextSessionFor(CurrentPair.mentorId);
-    final String nextLabel = next == null ? 'Встреча не назначена' : '${next.when} · ${next.topic}';
+    final String nextLabel = next == null
+        ? 'Встреча не назначена'
+        : '${next.when} · ${next.topic}';
     return SafeArea(
       bottom: false,
       child: Align(
@@ -31,15 +27,6 @@ class MentorsPage extends StatelessWidget {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(16, 24, 16, 24),
             children: [
-              if (paired != null) ...[
-                PairBanner(
-                  mentorName: paired.name,
-                  nextSession: nextLabel,
-                  onMessages: onMessages,
-                  onGoals: onGoals,
-                ),
-                const SizedBox(height: 24),
-              ],
               const Text(
                 'Менторы',
                 style: TextStyle(
@@ -50,8 +37,21 @@ class MentorsPage extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 16),
-              for (final Mentor mentor in mentorCatalog) ...[
-                _MentorCard(mentor: mentor, onTap: () => onOpen(mentor.id)),
+              if (lead != null)
+                _MentorCard(
+                  name: lead.name,
+                  role: lead.role,
+                  detail: nextLabel,
+                  onTap: () => onOpen(lead.id),
+                ),
+              const SizedBox(height: 24),
+              for (final Mentor mentor in curatorCatalog()) ...[
+                _MentorCard(
+                  name: mentor.name,
+                  role: mentor.role,
+                  detail: _courses(mentor.id),
+                  onTap: () => onOpen(mentor.id),
+                ),
                 const SizedBox(height: 12),
               ],
             ],
@@ -60,12 +60,29 @@ class MentorsPage extends StatelessWidget {
       ),
     );
   }
+
+  String _courses(String mentorId) {
+    final List<String> titles = [
+      for (final Course course in coursesClosedBy(mentorId)) course.title,
+    ];
+    if (titles.isEmpty) {
+      return 'Курсы не назначены';
+    }
+    return titles.join(', ');
+  }
 }
 
 class _MentorCard extends StatelessWidget {
-  const _MentorCard({required this.mentor, required this.onTap});
+  const _MentorCard({
+    required this.name,
+    required this.role,
+    required this.detail,
+    required this.onTap,
+  });
 
-  final Mentor mentor;
+  final String name;
+  final String role;
+  final String detail;
   final VoidCallback onTap;
 
   @override
@@ -89,40 +106,29 @@ class _MentorCard extends StatelessWidget {
           borderRadius: BorderRadius.circular(12),
           child: Padding(
             padding: const EdgeInsets.all(12),
-            child: Row(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Container(
-                  width: 56,
-                  height: 56,
-                  decoration: BoxDecoration(
-                    color: mentor.swatch,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        mentor.name,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontSize: 17, color: Colors.black),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        mentor.role,
-                        style: const TextStyle(fontSize: 14, color: MentorColors.muted),
-                      ),
-                    ],
-                  ),
-                ),
                 Text(
-                  mentor.rating,
+                  name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontSize: 17, color: Colors.black),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  role,
                   style: const TextStyle(
                     fontSize: 14,
-                    fontWeight: FontWeight.w700,
+                    color: MentorColors.muted,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  detail,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    height: 1.2,
                     color: MentorColors.ink,
                   ),
                 ),

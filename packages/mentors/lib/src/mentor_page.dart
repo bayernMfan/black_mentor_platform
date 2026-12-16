@@ -1,4 +1,7 @@
+import 'package:courses/courses.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mentorship/mentorship.dart';
+import 'package:sessions/sessions.dart';
 import 'package:shell/shell.dart';
 
 import 'mentor.dart';
@@ -9,7 +12,6 @@ class MentorPage extends StatelessWidget {
     required this.onBack,
     required this.onSessions,
     required this.onMessages,
-    required this.onGoals,
     super.key,
   });
 
@@ -17,14 +19,19 @@ class MentorPage extends StatelessWidget {
   final VoidCallback onBack;
   final VoidCallback onSessions;
   final VoidCallback onMessages;
-  final VoidCallback onGoals;
 
   @override
   Widget build(BuildContext context) {
     final Mentor? mentor = mentorById(mentorId);
+    final bool lead = mentorId == CurrentPair.mentorId;
+    final MentorSession? next = lead ? nextSessionFor(mentorId) : null;
+    final List<Course> courses = coursesClosedBy(mentorId);
     return Column(
       children: [
-        MentorTitleBar(title: 'Ментор', onBack: onBack),
+        MentorTitleBar(
+          title: lead ? 'Ведущий ментор' : 'Куратор',
+          onBack: onBack,
+        ),
         Expanded(
           child: mentor == null
               ? const Center(child: Text('Ментор не найден'))
@@ -51,51 +58,62 @@ class MentorPage extends StatelessWidget {
                               const SizedBox(height: 8),
                               Text(
                                 mentor.role,
-                                style: const TextStyle(fontSize: 17, color: Colors.black),
-                              ),
-                              const SizedBox(height: 8),
-                              Text(
-                                mentor.topics,
                                 style: const TextStyle(
-                                  fontSize: 14,
-                                  height: 1.2,
-                                  color: MentorColors.ink,
+                                  fontSize: 17,
+                                  color: Colors.black,
                                 ),
                               ),
-                              const SizedBox(height: 12),
-                              Text(
-                                mentor.rating,
-                                style: const TextStyle(
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w700,
-                                  color: MentorColors.ink,
+                              if (lead && next != null) ...[
+                                const SizedBox(height: 8),
+                                Text(
+                                  '${next.when} · ${next.topic}',
+                                  style: const TextStyle(
+                                    fontSize: 14,
+                                    height: 1.2,
+                                    color: MentorColors.ink,
+                                  ),
                                 ),
-                              ),
-                              const SizedBox(height: 12),
-                              Text(
-                                mentor.review,
-                                style: const TextStyle(
-                                  fontSize: 14,
-                                  height: 1.2,
-                                  color: MentorColors.ink,
+                              ],
+                              if (!lead) ...[
+                                const SizedBox(height: 12),
+                                const Text(
+                                  'Закрывает этапы',
+                                  style: TextStyle(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w700,
+                                    color: MentorColors.ink,
+                                  ),
                                 ),
-                              ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  courses.isEmpty
+                                      ? 'Курсы не назначены'
+                                      : courses
+                                            .map(
+                                              (Course course) => course.title,
+                                            )
+                                            .join('\n'),
+                                  style: const TextStyle(
+                                    fontSize: 14,
+                                    height: 1.2,
+                                    color: MentorColors.ink,
+                                  ),
+                                ),
+                              ],
                             ],
                           ),
                         ),
                         const SizedBox(height: 16),
-                        MentorButton(label: 'Встречи', onPressed: onSessions),
-                        const SizedBox(height: 8),
+                        if (lead) ...[
+                          MentorButton(label: 'Встречи', onPressed: onSessions),
+                          const SizedBox(height: 8),
+                        ],
                         MentorButton(
                           label: 'Переписка',
-                          kind: MentorButtonKind.secondary,
+                          kind: lead
+                              ? MentorButtonKind.secondary
+                              : MentorButtonKind.primary,
                           onPressed: onMessages,
-                        ),
-                        const SizedBox(height: 8),
-                        MentorButton(
-                          label: 'Цели',
-                          kind: MentorButtonKind.secondary,
-                          onPressed: onGoals,
                         ),
                       ],
                     ),

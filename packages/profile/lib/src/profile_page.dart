@@ -1,4 +1,5 @@
 import 'package:auth/auth.dart';
+import 'package:courses/courses.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shell/shell.dart';
 
@@ -10,6 +11,7 @@ class ProfilePage extends StatelessWidget {
     final Account? account = SessionScope.of(context).current;
     final String name = account?.name ?? '';
     final String email = account?.email ?? '';
+    final String place = PathScope.of(context).profileLine(email);
     final String initial = name.isEmpty ? '?' : name.substring(0, 1);
     return Column(
       children: [
@@ -68,6 +70,15 @@ class ProfilePage extends StatelessWidget {
                           ),
                         ],
                       ),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  Text(
+                    place,
+                    style: const TextStyle(
+                      fontSize: 14,
+                      height: 1.2,
+                      color: MentorColors.ink,
                     ),
                   ),
                   const SizedBox(height: 16),
