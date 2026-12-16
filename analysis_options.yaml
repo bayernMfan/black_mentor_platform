@@ -6,10 +6,10 @@ analyzer:
     strict-inference: true
     strict-raw-types: true
   exclude:
-    - build/**
-    - android/**
-    - ios/**
-    - web/**
+    - "**/build/**"
+    - "**/android/**"
+    - "**/ios/**"
+    - "**/web/**"
 
 linter:
   rules:
