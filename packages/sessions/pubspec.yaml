@@ -1,0 +1,17 @@
+name: sessions
+description: Upcoming meetings with the mentor.
+publish_to: none
+resolution: workspace
+version: 0.0.1
+
+environment:
+  sdk: ^3.14.3
+
+dependencies:
+  flutter:
+    sdk: flutter
+  material_ui: ^1.1.0
+  mentorship:
+    path: ../mentorship
+  shell:
+    path: ../shell

@@ -1,0 +1,15 @@
+name: assessments
+description: A short practice quiz for a course.
+publish_to: none
+resolution: workspace
+version: 0.0.1
+
+environment:
+  sdk: ^3.14.3
+
+dependencies:
+  flutter:
+    sdk: flutter
+  material_ui: ^1.1.0
+  shell:
+    path: ../shell

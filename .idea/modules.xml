@@ -2,8 +2,19 @@
 <project version="4">
   <component name="ProjectModuleManager">
     <modules>
-      <module fileurl="file://$PROJECT_DIR$/black_mentor_platform.iml" filepath="$PROJECT_DIR$/black_mentor_platform.iml" />
-      <module fileurl="file://$PROJECT_DIR$/android/black_mentor_platform_android.iml" filepath="$PROJECT_DIR$/android/black_mentor_platform_android.iml" />
+<module fileurl="file://$PROJECT_DIR$/packages/assessments/melos_assessments.iml" filepath="$PROJECT_DIR$/packages/assessments/melos_assessments.iml"/>
+<module fileurl="file://$PROJECT_DIR$/packages/auth/melos_auth.iml" filepath="$PROJECT_DIR$/packages/auth/melos_auth.iml"/>
+<module fileurl="file://$PROJECT_DIR$/melos_black_mentor_platform.iml" filepath="$PROJECT_DIR$/melos_black_mentor_platform.iml"/>
+<module fileurl="file://$PROJECT_DIR$/packages/core/melos_core.iml" filepath="$PROJECT_DIR$/packages/core/melos_core.iml"/>
+<module fileurl="file://$PROJECT_DIR$/packages/courses/melos_courses.iml" filepath="$PROJECT_DIR$/packages/courses/melos_courses.iml"/>
+<module fileurl="file://$PROJECT_DIR$/packages/lessons/melos_lessons.iml" filepath="$PROJECT_DIR$/packages/lessons/melos_lessons.iml"/>
+<module fileurl="file://$PROJECT_DIR$/packages/materials/melos_materials.iml" filepath="$PROJECT_DIR$/packages/materials/melos_materials.iml"/>
+<module fileurl="file://$PROJECT_DIR$/packages/mentorship/melos_mentorship.iml" filepath="$PROJECT_DIR$/packages/mentorship/melos_mentorship.iml"/>
+<module fileurl="file://$PROJECT_DIR$/packages/profile/melos_profile.iml" filepath="$PROJECT_DIR$/packages/profile/melos_profile.iml"/>
+<module fileurl="file://$PROJECT_DIR$/packages/shell/melos_shell.iml" filepath="$PROJECT_DIR$/packages/shell/melos_shell.iml"/>
+<module fileurl="file://$PROJECT_DIR$/melos_black_mentor_platform.iml" filepath="$PROJECT_DIR$/melos_black_mentor_platform.iml"/>
+<module fileurl="file://$PROJECT_DIR$/black_mentor_platform.iml" filepath="$PROJECT_DIR$/black_mentor_platform.iml"/>
+<module fileurl="file://$PROJECT_DIR$/android/black_mentor_platform_android.iml" filepath="$PROJECT_DIR$/android/black_mentor_platform_android.iml"/>
     </modules>
   </component>
 </project>

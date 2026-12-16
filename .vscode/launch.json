@@ -1,0 +1,26 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Web (Chrome)",
+      "type": "dart",
+      "request": "launch",
+      "program": "lib/main.dart",
+      "deviceId": "chrome"
+    },
+    {
+      "name": "Android (Pixel 10 Pro)",
+      "type": "dart",
+      "request": "launch",
+      "program": "lib/main.dart",
+      "emulatorId": "Pixel_10_Pro"
+    },
+    {
+      "name": "iOS Simulator",
+      "type": "dart",
+      "request": "launch",
+      "program": "lib/main.dart",
+      "emulatorId": "apple_ios_simulator"
+    }
+  ]
+}
