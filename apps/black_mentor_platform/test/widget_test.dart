@@ -83,6 +83,8 @@ void main() {
     await _signIn(tester);
 
     expect(find.text('Виды требований'), findsWidgets);
+    await tester.scrollUntilVisible(find.text('Базы данных'), 400);
+    await tester.ensureVisible(find.text('Базы данных'));
     expect(find.text('Базы данных'), findsOneWidget);
     await tester.scrollUntilVisible(find.text('Итоговая спецификация'), 200);
     expect(find.text('Итоговая спецификация'), findsOneWidget);
@@ -94,11 +96,13 @@ void main() {
     WidgetTester tester,
   ) async {
     await _signIn(tester);
+    await tester.scrollUntilVisible(find.text('Базы данных'), 400);
     await tester.ensureVisible(find.text('Базы данных'));
     await tester.tap(find.text('Базы данных'));
     await tester.pumpAndSettle();
 
     expect(find.text('Разобрать'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Сдать'), 100);
     expect(find.text('закрыт'), findsNWidgets(2));
     expect(find.text(sqlQuestion), findsNothing);
 
@@ -114,9 +118,11 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byIcon(Icons.chevron_left));
     await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('Сбор требований'), 400);
     await tester.ensureVisible(find.text('Сбор требований'));
     await tester.tap(find.text('Сбор требований'));
     await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('Сдать'), 100);
     expect(find.text('закрыт'), findsNWidgets(2));
   });
 
@@ -144,6 +150,7 @@ void main() {
     WidgetTester tester,
   ) async {
     await _signIn(tester);
+    await tester.scrollUntilVisible(find.text('Базы данных'), 400);
     await tester.ensureVisible(find.text('Базы данных'));
     await tester.tap(find.text('Базы данных'));
     await tester.pumpAndSettle();

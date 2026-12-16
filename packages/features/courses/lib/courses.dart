@@ -1,6 +1,7 @@
 export 'src/model/course.dart';
 export 'src/model/stage_material.dart';
 export 'src/repository/course_catalog.dart';
+export 'src/repository/course_cover.dart';
 export 'src/repository/stage_material_catalog.dart';
 export 'src/screen/course_materials_page.dart';
 export 'src/screen/course_page.dart';

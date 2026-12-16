@@ -3,6 +3,7 @@ import 'package:shell/shell.dart';
 
 import '../model/course.dart';
 import '../repository/course_catalog.dart';
+import '../repository/course_cover.dart';
 import '../cubit/learner_path.dart';
 import '../widgets/path_scope.dart';
 
@@ -41,6 +42,20 @@ class CoursePage extends StatelessWidget {
                     child: ListView(
                       padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
                       children: [
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(12),
+                          child: Hero(
+                            tag: 'course-${course.id}',
+                            child: Image.asset(
+                              coverFor(course.id),
+                              package: 'courses',
+                              height: 160,
+                              width: double.infinity,
+                              fit: BoxFit.cover,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 16),
                         MentorPanel(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,

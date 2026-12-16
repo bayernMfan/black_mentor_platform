@@ -5,6 +5,7 @@ import 'package:sessions/sessions.dart';
 import 'package:shell/shell.dart';
 
 import '../model/mentor.dart';
+import '../model/portrait.dart';
 
 class MentorPage extends StatelessWidget {
   const MentorPage({
@@ -46,6 +47,20 @@ class MentorPage extends StatelessWidget {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
+                              Hero(
+                                tag: 'person-${mentor.id}',
+                                child: CircleAvatar(
+                                  radius: 36,
+                                  backgroundImage:
+                                      portraitFor(mentor.id) == null
+                                      ? null
+                                      : AssetImage(
+                                          portraitFor(mentor.id)!,
+                                          package: 'mentors',
+                                        ),
+                                ),
+                              ),
+                              const SizedBox(height: 12),
                               Text(
                                 mentor.name,
                                 style: const TextStyle(

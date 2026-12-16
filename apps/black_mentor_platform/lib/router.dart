@@ -12,25 +12,64 @@ import 'package:shell/shell.dart';
 const List<ShellTab> _tabs = [
   ShellTab(label: 'Путь', icon: Icons.route_outlined),
   ShellTab(label: 'Материалы', icon: Icons.menu_book_outlined),
+  ShellTab(label: 'Чаты', icon: Icons.chat_bubble_outline),
   ShellTab(label: 'Менторы', icon: Icons.people_outline),
   ShellTab(label: 'Профиль', icon: Icons.person_outline),
 ];
 
-const List<String> _tabPaths = ['/path', '/materials', '/mentors', '/profile'];
+const List<String> _tabPaths = [
+  '/path',
+  '/materials',
+  '/chats',
+  '/mentors',
+  '/profile',
+];
 
 int _shellIndex(String path) {
   if (path.startsWith('/profile')) {
+    return 4;
+  }
+  if (path.startsWith('/mentor') || path.startsWith('/sessions')) {
     return 3;
   }
-  if (path.startsWith('/mentor') ||
-      path.startsWith('/sessions') ||
-      path.startsWith('/messages')) {
+  if (path.startsWith('/messages') || path.startsWith('/chats')) {
     return 2;
   }
   if (path.startsWith('/materials')) {
     return 1;
   }
   return 0;
+}
+
+CustomTransitionPage<void> _page(GoRouterState state, Widget child) {
+  return CustomTransitionPage<void>(
+    key: state.pageKey,
+    child: child,
+    transitionDuration: const Duration(milliseconds: 320),
+    reverseTransitionDuration: const Duration(milliseconds: 220),
+    transitionsBuilder:
+        (
+          BuildContext context,
+          Animation<double> animation,
+          Animation<double> secondary,
+          Widget child,
+        ) {
+          final Animation<double> curved = CurvedAnimation(
+            parent: animation,
+            curve: Curves.easeOutCubic,
+          );
+          return FadeTransition(
+            opacity: curved,
+            child: SlideTransition(
+              position: Tween<Offset>(
+                begin: const Offset(0.05, 0),
+                end: Offset.zero,
+              ).animate(curved),
+              child: child,
+            ),
+          );
+        },
+  );
 }
 
 String _email(Session session) => session.current?.email ?? '';
@@ -210,10 +249,25 @@ GoRouter createRouter(Session session) {
             ],
           ),
           GoRoute(
+            path: '/chats',
+            pageBuilder: (BuildContext context, GoRouterState state) {
+              return _page(
+                state,
+                ChatsPage(
+                  email: _email(session),
+                  onOpen: (String id) => context.push('/messages/$id'),
+                ),
+              );
+            },
+          ),
+          GoRoute(
             path: '/mentors',
-            builder: (BuildContext context, GoRouterState state) {
-              return MentorsPage(
-                onOpen: (String id) => context.push('/mentors/$id'),
+            pageBuilder: (BuildContext context, GoRouterState state) {
+              return _page(
+                state,
+                MentorsPage(
+                  onOpen: (String id) => context.push('/mentors/$id'),
+                ),
               );
             },
             routes: [

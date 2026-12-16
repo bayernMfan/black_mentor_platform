@@ -43,6 +43,8 @@ void main() {
     expect(find.text('Виды требований'), findsOneWidget);
     expect(find.text('Сбор требований'), findsOneWidget);
     expect(find.text('Описание требований'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Базы данных'), 400);
+    await tester.ensureVisible(find.text('Базы данных'));
     expect(find.text('Базы данных'), findsOneWidget);
     await tester.scrollUntilVisible(find.text('Интеграции'), 200);
     expect(find.text('Интеграции'), findsOneWidget);
@@ -53,6 +55,7 @@ void main() {
     expect(find.text('не начат'), findsNothing);
     expect(find.text('в работе'), findsNothing);
 
+    await tester.scrollUntilVisible(find.text('Базы данных'), 400);
     await tester.ensureVisible(find.text('Базы данных'));
     await tester.tap(find.text('Базы данных'));
     await tester.pumpAndSettle();

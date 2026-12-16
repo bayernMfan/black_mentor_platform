@@ -32,7 +32,7 @@ class ShellScaffold extends StatelessWidget {
       body: child,
       bottomNavigationBar: ClipRect(
         child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 5, sigmaY: 5),
+          filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
           child: DecoratedBox(
             decoration: const BoxDecoration(
               color: Colors.white,

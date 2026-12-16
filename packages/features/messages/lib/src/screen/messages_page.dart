@@ -3,7 +3,9 @@ import 'package:mentors/mentors.dart';
 import 'package:shell/shell.dart';
 
 import '../model/chat_line.dart';
+import '../utils/assistant_reply.dart';
 import '../widgets/inbox_scope.dart';
+import '../widgets/person_avatar.dart';
 
 class MessagesPage extends StatefulWidget {
   const MessagesPage({
@@ -35,24 +37,37 @@ class _MessagesPageState extends State<MessagesPage> {
     if (text.isEmpty) {
       return;
     }
-    InboxScope.of(context).append(
+    final inbox = InboxScope.of(context);
+    inbox.append(
       widget.email,
       widget.mentorId,
       ChatLine(fromMentor: false, text: text),
     );
+    if (widget.mentorId == assistantId) {
+      inbox.append(
+        widget.email,
+        widget.mentorId,
+        ChatLine(fromMentor: true, text: replyTo(text)),
+      );
+    }
     _draft.clear();
   }
 
   @override
   Widget build(BuildContext context) {
     final Mentor? mentor = mentorById(widget.mentorId);
+    final bool assistant = widget.mentorId == assistantId;
     final List<ChatLine> lines = InboxScope.of(context)
         .lines(widget.email, widget.mentorId);
     return Column(
       children: [
         MentorTitleBar(
-          title: mentor?.name ?? 'Переписка',
+          title: assistant ? 'Ассистент' : (mentor?.name ?? 'Переписка'),
           onBack: widget.onBack,
+          badge: Hero(
+            tag: 'person-${widget.mentorId}',
+            child: PersonAvatar(personId: widget.mentorId, radius: 14),
+          ),
         ),
         Expanded(
           child: Align(
