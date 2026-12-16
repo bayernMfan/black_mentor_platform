@@ -3,6 +3,7 @@ import 'package:shell/shell.dart';
 
 import '../model/course.dart';
 import '../repository/course_catalog.dart';
+import '../repository/course_cover.dart';
 import '../cubit/learner_path.dart';
 import '../widgets/path_scope.dart';
 
@@ -102,15 +103,128 @@ class PathPage extends StatelessWidget {
               const SizedBox(height: 12),
               _Row(title: leadLine, detail: 'Ведущий ментор', onTap: onLead),
               const SizedBox(height: 24),
-              for (final Course course in courseCatalog) ...[
-                _Row(
-                  title: course.title,
-                  detail: path.courseLabel(email, course.id),
-                  onTap: () => onOpenCourse(course.id),
+              const Text(
+                'Курсы',
+                style: TextStyle(
+                  fontSize: 24,
+                  height: 1.2,
+                  fontWeight: FontWeight.w600,
+                  color: Colors.black,
                 ),
-                const SizedBox(height: 12),
+              ),
+              const SizedBox(height: 16),
+              for (var index = 0; index < courseCatalog.length; index += 2) ...[
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: _PhotoCard(
+                        course: courseCatalog[index],
+                        status: path.courseLabel(
+                          email,
+                          courseCatalog[index].id,
+                        ),
+                        onTap: () => onOpenCourse(courseCatalog[index].id),
+                      ),
+                    ),
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: index + 1 < courseCatalog.length
+                          ? _PhotoCard(
+                              course: courseCatalog[index + 1],
+                              status: path.courseLabel(
+                                email,
+                                courseCatalog[index + 1].id,
+                              ),
+                              onTap: () =>
+                                  onOpenCourse(courseCatalog[index + 1].id),
+                            )
+                          : const SizedBox.shrink(),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
               ],
             ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _PhotoCard extends StatelessWidget {
+  const _PhotoCard({
+    required this.course,
+    required this.status,
+    required this.onTap,
+  });
+
+  final Course course;
+  final String status;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        boxShadow: const [
+          BoxShadow(
+            color: MentorColors.cardShadow,
+            blurRadius: 17,
+            offset: Offset(0, 6),
+          ),
+        ],
+      ),
+      child: Material(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.all(8),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Hero(
+                  tag: 'course-${course.id}',
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(12),
+                    child: Image.asset(
+                      coverFor(course.id),
+                      package: 'courses',
+                      height: 148,
+                      width: double.infinity,
+                      fit: BoxFit.cover,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  course.title,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    height: 1.2,
+                    color: Colors.black,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  status,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    height: 1.2,
+                    fontWeight: FontWeight.w700,
+                    color: MentorColors.ink,
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

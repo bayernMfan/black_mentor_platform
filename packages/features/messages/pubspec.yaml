@@ -15,3 +15,7 @@ dependencies:
     path: ../mentors
   shell:
     path: ../../shared/shell
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter

@@ -5,6 +5,7 @@ import 'package:sessions/sessions.dart';
 import 'package:shell/shell.dart';
 
 import '../model/mentor.dart';
+import '../model/portrait.dart';
 
 class MentorsPage extends StatelessWidget {
   const MentorsPage({required this.onOpen, super.key});
@@ -39,6 +40,7 @@ class MentorsPage extends StatelessWidget {
               const SizedBox(height: 16),
               if (lead != null)
                 _MentorCard(
+                  id: lead.id,
                   name: lead.name,
                   role: lead.role,
                   detail: nextLabel,
@@ -47,6 +49,7 @@ class MentorsPage extends StatelessWidget {
               const SizedBox(height: 24),
               for (final Mentor mentor in curatorCatalog()) ...[
                 _MentorCard(
+                  id: mentor.id,
                   name: mentor.name,
                   role: mentor.role,
                   detail: _courses(mentor.id),
@@ -74,12 +77,14 @@ class MentorsPage extends StatelessWidget {
 
 class _MentorCard extends StatelessWidget {
   const _MentorCard({
+    required this.id,
     required this.name,
     required this.role,
     required this.detail,
     required this.onTap,
   });
 
+  final String id;
   final String name;
   final String role;
   final String detail;
@@ -106,30 +111,49 @@ class _MentorCard extends StatelessWidget {
           borderRadius: BorderRadius.circular(12),
           child: Padding(
             padding: const EdgeInsets.all(12),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+            child: Row(
               children: [
-                Text(
-                  name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 17, color: Colors.black),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  role,
-                  style: const TextStyle(
-                    fontSize: 14,
-                    color: MentorColors.muted,
+                Hero(
+                  tag: 'person-$id',
+                  child: CircleAvatar(
+                    radius: 24,
+                    backgroundImage: portraitFor(id) == null
+                        ? null
+                        : AssetImage(portraitFor(id)!, package: 'mentors'),
                   ),
                 ),
-                const SizedBox(height: 4),
-                Text(
-                  detail,
-                  style: const TextStyle(
-                    fontSize: 14,
-                    height: 1.2,
-                    color: MentorColors.ink,
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 17,
+                          color: Colors.black,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        role,
+                        style: const TextStyle(
+                          fontSize: 14,
+                          color: MentorColors.muted,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        detail,
+                        style: const TextStyle(
+                          fontSize: 14,
+                          height: 1.2,
+                          color: MentorColors.ink,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ],

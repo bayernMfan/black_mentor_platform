@@ -1,3 +1,5 @@
+const String assistantId = 'assistant';
+
 class ChatLine {
   const ChatLine({required this.fromMentor, required this.text});
 
@@ -19,6 +21,13 @@ const List<ChatLine> _irinaThread = [
 
 List<ChatLine> threadFor(String mentorId) {
   switch (mentorId) {
+    case assistantId:
+      return const [
+        ChatLine(
+          fromMentor: true,
+          text: 'Я ассистент по пути. Спросите про курс, материал или ментора.',
+        ),
+      ];
     case 'irina':
       return _irinaThread;
     case 'maria':

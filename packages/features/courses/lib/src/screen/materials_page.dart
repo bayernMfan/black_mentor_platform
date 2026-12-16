@@ -3,6 +3,7 @@ import 'package:shell/shell.dart';
 
 import '../model/course.dart';
 import '../repository/course_catalog.dart';
+import '../repository/course_cover.dart';
 
 class MaterialsPage extends StatelessWidget {
   const MaterialsPage({required this.onOpenCourse, super.key});
@@ -42,13 +43,31 @@ class MaterialsPage extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 16),
-              for (final Course course in courseCatalog) ...[
-                _CourseRow(
-                  course: course,
-                  stages: stages,
-                  onTap: () => onOpenCourse(course.id),
+              for (var index = 0; index < courseCatalog.length; index += 2) ...[
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: _PhotoCard(
+                        course: courseCatalog[index],
+                        stages: stages,
+                        onTap: () => onOpenCourse(courseCatalog[index].id),
+                      ),
+                    ),
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: index + 1 < courseCatalog.length
+                          ? _PhotoCard(
+                              course: courseCatalog[index + 1],
+                              stages: stages,
+                              onTap: () =>
+                                  onOpenCourse(courseCatalog[index + 1].id),
+                            )
+                          : const SizedBox.shrink(),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: 16),
               ],
             ],
           ),
@@ -58,8 +77,8 @@ class MaterialsPage extends StatelessWidget {
   }
 }
 
-class _CourseRow extends StatelessWidget {
-  const _CourseRow({
+class _PhotoCard extends StatelessWidget {
+  const _PhotoCard({
     required this.course,
     required this.stages,
     required this.onTap,
@@ -84,25 +103,45 @@ class _CourseRow extends StatelessWidget {
         ],
       ),
       child: Material(
-        color: Colors.transparent,
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        clipBehavior: Clip.antiAlias,
         child: InkWell(
           key: Key('materials-course-${course.id}'),
           onTap: onTap,
-          borderRadius: BorderRadius.circular(12),
           child: Padding(
-            padding: const EdgeInsets.all(12),
+            padding: const EdgeInsets.all(8),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(12),
+                  child: Image.asset(
+                    coverFor(course.id),
+                    package: 'courses',
+                    height: 148,
+                    width: double.infinity,
+                    fit: BoxFit.cover,
+                  ),
+                ),
+                const SizedBox(height: 12),
                 Text(
                   course.title,
-                  style: const TextStyle(fontSize: 17, color: Colors.black),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    height: 1.2,
+                    color: Colors.black,
+                  ),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   stages,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    fontSize: 14,
+                    fontSize: 12,
                     height: 1.2,
                     color: MentorColors.muted,
                   ),

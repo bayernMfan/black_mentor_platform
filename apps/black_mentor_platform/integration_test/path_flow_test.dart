@@ -57,11 +57,13 @@ void main() {
     WidgetTester tester,
   ) async {
     await _signIn(tester);
+    await tester.scrollUntilVisible(find.text('Базы данных'), 400);
     await tester.ensureVisible(find.text('Базы данных'));
     await tester.tap(find.text('Базы данных'));
     await tester.pumpAndSettle();
 
     expect(find.text('Разобрать'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Сдать'), 100);
     expect(find.text('закрыт'), findsNWidgets(2));
     expect(find.text(sqlQuestion), findsNothing);
 
@@ -77,9 +79,11 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byIcon(Icons.chevron_left));
     await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('Сбор требований'), 400);
     await tester.ensureVisible(find.text('Сбор требований'));
     await tester.tap(find.text('Сбор требований'));
     await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('Сдать'), 100);
     expect(find.text('закрыт'), findsNWidgets(2));
   });
 
@@ -87,6 +91,7 @@ void main() {
     WidgetTester tester,
   ) async {
     await _signIn(tester);
+    await tester.scrollUntilVisible(find.text('Базы данных'), 400);
     await tester.ensureVisible(find.text('Базы данных'));
     await tester.tap(find.text('Базы данных'));
     await tester.pumpAndSettle();
@@ -172,32 +177,43 @@ void main() {
     await tester.tap(find.byIcon(Icons.chevron_left));
     await tester.pumpAndSettle();
 
+    await tester.scrollUntilVisible(find.text('Базы данных'), 400);
     await tester.ensureVisible(find.text('Базы данных'));
     await tester.tap(find.text('Базы данных'));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('stage-read')));
     await tester.pumpAndSettle();
-    await tester.tap(find.byIcon(Icons.chevron_left));
+    await tester.tap(find.byIcon(Icons.chevron_left).last);
     await tester.pumpAndSettle();
-    await tester.tap(find.byIcon(Icons.chevron_left));
+    await tester.tap(find.byIcon(Icons.chevron_left).last);
+    await tester.pumpAndSettle();
+    await tester.drag(find.byType(ListView), const Offset(0, 2000));
     await tester.pumpAndSettle();
 
-    expect(find.text('Базы данных'), findsNWidgets(2));
-    expect(find.text('Виды требований'), findsOneWidget);
+    expect(find.text('Сейчас'), findsOneWidget);
+    expect(find.text('Базы данных'), findsWidgets);
+    expect(find.text('Разобрать'), findsOneWidget);
 
+    await tester.scrollUntilVisible(
+      find.widgetWithText(InkWell, 'Виды требований'),
+      400,
+    );
+    await tester.ensureVisible(find.widgetWithText(InkWell, 'Виды требований'));
     await tester.tap(find.widgetWithText(InkWell, 'Виды требований'));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('stage-read')));
     await tester.pumpAndSettle();
     expect(find.textContaining('Бизнес-требование'), findsOneWidget);
     expect(find.byKey(const Key('stage-next')), findsNothing);
-    await tester.tap(find.byIcon(Icons.chevron_left));
+    await tester.tap(find.byIcon(Icons.chevron_left).last);
     await tester.pumpAndSettle();
-    await tester.tap(find.byIcon(Icons.chevron_left));
+    await tester.tap(find.byIcon(Icons.chevron_left).last);
+    await tester.pumpAndSettle();
+    await tester.drag(find.byType(ListView), const Offset(0, 2000));
     await tester.pumpAndSettle();
 
-    expect(find.text('Базы данных'), findsNWidgets(2));
-    expect(find.text('Виды требований'), findsOneWidget);
+    expect(find.text('Сейчас'), findsOneWidget);
+    expect(find.text('Базы данных'), findsWidgets);
     expect(find.text('Разобрать'), findsOneWidget);
   });
 }
