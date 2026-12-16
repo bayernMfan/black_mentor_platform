@@ -28,13 +28,13 @@
 
 `black_mentor_platform` — Flutter-приложение одного ученика. Домашний экран после входа — путь из шести курсов про заказ в интернет-магазине. В каждом курсе три этапа: «Разобрать», «Сделать», «Сдать». Все шесть курсов открыты с первого входа. Следующий этап того же курса открывается после того, как куратор этого курса закрыл предыдущий. Сдача одного курса остальные курсы не открывает и не закрывает.
 
-Имя пакета в `pubspec.yaml` — `black_mentor_platform`. Описание пакета: `Mentorship platform.` Версия `1.0.0+1`. Пакет закрыт от публикации: `publish_to: none`.
+Имя пакета приложения в `apps/black_mentor_platform/pubspec.yaml` — `black_mentor_platform`. Описание пакета: `Mentorship platform.` Версия `1.0.0+1`. Пакет закрыт от публикации: `publish_to: none`. Корневой `pubspec.yaml` — пакет воркспейса `black_mentor_workspace`, без версии и без кода приложения.
 
 Имя на экране и имя в манифестах расходятся:
 
 | Место | Строка |
 | --- | --- |
-| `MaterialApp.title` в `lib/app.dart` | `Black Mentor` |
+| `MaterialApp.title` в `apps/black_mentor_platform/lib/app.dart` | `Black Mentor` |
 | Android `android:label` | `black_mentor_platform` |
 | iOS `CFBundleDisplayName` | `Black Mentor Platform` |
 | iOS `CFBundleName`, web `<title>`, `manifest.json` `name` | `black_mentor_platform` |
@@ -75,11 +75,11 @@ GitHub-репозиторий публичный. Это видимость ко
 - вкладок «Ассистент» и «Цели», пакетов `assistant`, `goals`, `assessments`, `lessons`, `materials`;
 - блокировки соседнего курса до сдачи текущего.
 
-Цвета оболочки заданы в `packages/shell/lib/src/mentor_colors.dart`. Комментарий над `MentorColors` говорит, что цвета взяты из InvestUm UI kit. Файла этого набора в репозитории нет.
+Цвета оболочки заданы в `packages/shared/shell/lib/src/utils/mentor_colors.dart`. Комментарий над `MentorColors` говорит, что цвета взяты из InvestUm UI kit. Файла этого набора в репозитории нет.
 
 ## Путь и курсы
 
-Каталог — `courseCatalog` в `packages/courses/lib/src/course_catalog.dart`. Кейс один: магазин принимает заказ на сайте. Порядок в списке — порядок на экране «Путь».
+Каталог — `courseCatalog` в `packages/features/courses/lib/src/repository/course_catalog.dart`. Кейс один: магазин принимает заказ на сайте. Порядок в списке — порядок на экране «Путь».
 
 | # | id | Название | Куратор |
 | --- | --- | --- | --- |
@@ -90,7 +90,7 @@ GitHub-репозиторий публичный. Это видимость ко
 | 5 | `integrations` | Интеграции | `pavel` |
 | 6 | `spec` | Итоговая спецификация | `oleg` |
 
-У каждого курса один абзац `summary` и текст этапа «Разобрать» в `readText`. Этапы общие, `pathStages` в `packages/courses/lib/src/course.dart`:
+У каждого курса один абзац `summary` и текст этапа «Разобрать» в `readText`. Этапы общие, `pathStages` в `packages/features/courses/lib/src/model/course.dart`:
 
 | Индекс | id | Название |
 | --- | --- | --- |
@@ -144,7 +144,7 @@ GitHub-репозиторий публичный. Это видимость ко
 
 ## Экраны и маршруты
 
-Роутер — `createRouter` в `lib/router.dart`, `GoRouter`, старт с `/login`. Без сессии любой адрес кроме `/login` и `/register` уходит на вход. Со входом эти два адреса уходят на `/path`.
+Роутер — `createRouter` в `apps/black_mentor_platform/lib/router.dart`, `GoRouter`, старт с `/login`. Без сессии любой адрес кроме `/login` и `/register` уходит на вход. Со входом эти два адреса уходят на `/path`.
 
 Нижние вкладки: «Путь», «Менторы», «Профиль». Вложенный экран остаётся на вкладке родителя: курс и этап подсвечивают «Путь»; карточка ментора, встречи и переписка — «Менторы»; профиль — «Профиль». Это `_shellIndex`.
 
@@ -189,11 +189,26 @@ GitHub-репозиторий публичный. Это видимость ко
 
 Сеть из этих объектов не вызывается. Каталоги курсов, менторов, встреч и стартовых реплик — константы в исходниках.
 
-Закрытие этапа склеивает курсы и переписку в `lib/router.dart`: `onClosed` дописывает в `Inbox` текст ученика и реплику, если `curatorId` не равен `CurrentPair.mentorId`. Для шести курсов куратор — не Ирина, поэтому запись идёт в ленту Марии, Олега или Павла.
+Закрытие этапа склеивает курсы и переписку в `apps/black_mentor_platform/lib/router.dart`: `onClosed` дописывает в `Inbox` текст ученика и реплику, если `curatorId` не равен `CurrentPair.mentorId`. Для шести курсов куратор — не Ирина, поэтому запись идёт в ленту Марии, Олега или Павла.
 
 ## Архитектура
 
-Корень — приложение и роутер. Пакеты — pub workspace (`workspace:` в корневом `pubspec.yaml`). Отдельного `melos.yaml` нет: секция `melos:` лежит в том же `pubspec.yaml`, `useRootAsPackage: true`.
+Корень — pub workspace. Список членов в корневом `pubspec.yaml` задан путями, без glob. Отдельного `melos.yaml` нет: Melos `^8.0.0` — dev-зависимость корня, секция `melos:` в том же файле, `useRootAsPackage: false`. Корень сам по себе не приложение.
+
+Одно приложение: `apps/black_mentor_platform`. Общие пакеты: `packages/shared/shell` и `packages/shared/core`. Фичи: `packages/features/auth`, `courses`, `mentors`, `mentorship`, `messages`, `profile`, `sessions`. Своих пакетов `domain` и `data` у приложения нет. Каталогов `port`, `datasource`, `mapper`, `service`, `storage`, `usecases` нет.
+
+Внутри фичи код лежит в `lib/src/` по роли файла, а не одним списком:
+
+| Папка | Что в ней в этом дереве |
+| --- | --- |
+| `cubit` | `Session`, `LearnerPath`, `Inbox`. Это `ChangeNotifier`, пакета `flutter_bloc` нет |
+| `model` | Типы: аккаунт, курс, черновик, ментор, пара, реплика, встреча |
+| `repository` | Только `courseCatalog`. Отдельного класса repository нет |
+| `screen` | Экраны |
+| `utils` | `stage_work.dart` (`buildClose`) и цвета с темой оболочки |
+| `widgets` | Поля, области состояния, упражнения, кнопки и каркас |
+
+У `profile` есть только `screen`. У `mentorship` только `model`. У `mentors` и `sessions` каталог лежит в том же файле, что и тип, в `model`. Пустых папок под отсутствующий слой нет.
 
 Граф зависимостей без циклов. `courses` не импортирует `mentors`: у курса хранится `curatorId`. Имя куратора подставляет роутер. Запись в ленту при сдаче тоже в роутере, не в пакете курса.
 
@@ -209,11 +224,11 @@ GitHub-репозиторий публичный. Это видимость ко
 | `profile` | `auth`, `courses`, `shell` | Экран профиля |
 | `core` | Dart SDK | Пустая библиотека. Комментарий: общие типы появятся, когда они понадобятся двум модулям |
 
-Точка входа: `lib/main.dart` вызывает `runApp(const MentorApp())`. `MentorApp` оборачивает дерево в `SessionScope`, `PathScope`, `InboxScope` и `MaterialApp.router`.
+Точка входа: `apps/black_mentor_platform/lib/main.dart` вызывает `runApp(const MentorApp())`. `MentorApp` оборачивает дерево в `SessionScope`, `PathScope`, `InboxScope` и `MaterialApp.router`.
 
-Платформенный код тонкий. Android: `MainActivity` наследует `FlutterActivity`. iOS: `AppDelegate` регистрирует плагины, `SceneDelegate` — наследник `FlutterSceneDelegate`. Web: `web/index.html` подключает `flutter_bootstrap.js`.
+Платформенный код тонкий и лежит рядом с приложением. Android: `MainActivity` наследует `FlutterActivity`. iOS: `AppDelegate` регистрирует плагины, `SceneDelegate` — наследник `FlutterSceneDelegate`. Web: `apps/black_mentor_platform/web/index.html` подключает `flutter_bootstrap.js`.
 
-`analysis_options.yaml` включает `strict-casts`, `strict-inference`, `strict-raw-types`. Пакеты подключают этот файл через `include: ../../analysis_options.yaml`. Конечные состояния пути — enum `CourseStatus` и `StageState`, разбор через полный `switch`. Отдельных слоёв repository и use case нет: экран читает каталог и `LearnerPath` напрямую.
+`analysis_options.yaml` включает `strict-casts`, `strict-inference`, `strict-raw-types`. Пакеты в `packages/features` и `packages/shared` подключают этот файл через `include: ../../../analysis_options.yaml`, приложение — через `include: ../../analysis_options.yaml`. Конечные состояния пути — enum `CourseStatus` и `StageState`, разбор через полный `switch`. Экран по-прежнему читает каталог и `LearnerPath` напрямую. Класса use case нет.
 
 ## Стек
 
@@ -224,7 +239,7 @@ GitHub-репозиторий публичный. Это видимость ко
 | Навигация | `go_router` `^17.0.0` (в lock — 17.5.0) |
 | Воркспейс | Pub workspace и Melos `^8.0.0` (в lock — 8.10.2) |
 | Линт | `flutter_lints` `^6.0.0` |
-| Тип проекта | `app`, платформы в `.metadata`: android, ios, web |
+| Тип проекта | `app` в `apps/black_mentor_platform`, платформы в его `.metadata`: android, ios, web |
 | Revision создания | stable `493b58a7f990b9f69491a0116208c713946ece77` |
 
 Revision в `.metadata` — версия, которой проект сгенерирован. Менеджера версий (FVM, `.fvmrc`) нет. Для сборки нужен Flutter SDK с Dart `>=3.14.3 <4.0.0`.
@@ -237,50 +252,55 @@ iOS: bundle id `com.emilio.blackMentorPlatform`, минимальная iOS 15.0
 
 Web: `manifest.json` с `display: standalone`, `background_color` и `theme_color` `#0175C2`. Это цвет шаблона Flutter. Цвет оболочки — `#F7F7F7` и `#333333` в `MentorColors`. Viewport meta в `web/index.html` закомментирован, как в шаблоне.
 
-Свои шрифты и assets в `pubspec.yaml` не объявлены. `uses-material-design: true`.
+Свои шрифты и assets в `apps/black_mentor_platform/pubspec.yaml` не объявлены. `uses-material-design: true`.
 
 ## Как запустить
 
 Нужен Flutter SDK с Dart `>=3.14.3`. Android-сборка хочет Android SDK. iOS-сборка хочет macOS и Xcode. Web-сборка хочет браузер.
 
-Из корня:
+Зависимости ставятся из корня воркспейса. Запуск и тесты приложения — из `apps/black_mentor_platform`.
 
 ```sh
 flutter pub get
+cd apps/black_mentor_platform
 flutter devices
 flutter run
 ```
 
-Явный выбор устройства:
+Явный выбор устройства, из каталога приложения:
 
 ```sh
 flutter run -d chrome
 flutter run -d <id из flutter devices>
 ```
 
-В `.vscode/launch.json` три конфигурации: `Web (Chrome)`, `Android (Pixel 10 Pro)`, `iOS Simulator`. Точка входа у всех — `lib/main.dart`.
+В `.vscode/launch.json` три конфигурации: `Web (Chrome)`, `Android (Pixel 10 Pro)`, `iOS Simulator`. Точка входа у всех — `apps/black_mentor_platform/lib/main.dart`.
 
-Проверки без устройства:
-
-```sh
-dart analyze
-flutter test
-```
-
-`flutter test` в корне запускает `test/` корневого пакета. Тесты пакета `courses` запускаются из его каталога:
-
-```sh
-cd packages/courses && flutter test
-```
-
-или через Melos, который обходит пакеты, где есть каталог `test`:
+Проверки без устройства. Анализ всех пакетов — из корня:
 
 ```sh
 melos run analyze
+```
+
+Тесты приложения — из `apps/black_mentor_platform`:
+
+```sh
+flutter test
+```
+
+Тесты пакета `courses`:
+
+```sh
+cd packages/features/courses && flutter test
+```
+
+Melos из корня обходит пакеты, где есть каталог `test` (`courses` и приложение):
+
+```sh
 melos run test
 ```
 
-Поток целиком:
+Поток целиком, из каталога приложения:
 
 ```sh
 flutter test -d flutter-tester integration_test
@@ -288,7 +308,7 @@ flutter test -d flutter-tester integration_test
 
 Desktop-раннера в репозитории нет. Веб-устройство эти интеграционные тесты не запускает.
 
-Сборка, когда нужен артефакт:
+Сборка, из каталога приложения:
 
 ```sh
 flutter build apk
@@ -296,9 +316,11 @@ flutter build web
 flutter build ios
 ```
 
-`build/` в gitignore.
+`build/` в gitignore. В git этой папки нет: это локальный вывод Flutter.
 
-На push в `develop` файл `.github/workflows/deploy.yml` забирает этот коммит через `actions/checkout@v5` (`ref: ${{ github.event.head_commit.id }}`), ставит Flutter со канала stable, выполняет `flutter pub get` и `flutter build web --release`, затем выкладывает `build/web` через `actions/upload-pages-artifact@v5` и `actions/deploy-pages@v5`. Других событий у workflow нет: `workflow_dispatch` нет, push в `feature/first_demo` эту выкладку не запускает. `base-href` — `/${{ github.event.repository.name }}/`. Этот README живой адрес Pages не проверял.
+Web для Pages собирает `ci/build_web.sh`. Он из корня делает `flutter pub get`, затем в каталоге приложения `flutter build web --release` с `base-href` из первого аргумента.
+
+На push в `develop` файл `.github/workflows/deploy.yml` забирает этот коммит через `actions/checkout@v5` (`ref: ${{ github.event.head_commit.id }}`), ставит Flutter со канала stable и вызывает `sh ci/build_web.sh "/${{ github.event.repository.name }}/"`. Артефакт — `apps/black_mentor_platform/build/web`, его забирают `actions/upload-pages-artifact@v5` и `actions/deploy-pages@v5`. Других событий у workflow нет: `workflow_dispatch` нет, push в `feature/first_demo` эту выкладку не запускает. Этот README живой адрес Pages не проверял.
 
 Команды выше при составлении README не запускались: в среде, где он написан, прогон Flutter не выполнялся. Поведение снято с исходников и с текстов тестов.
 
@@ -306,12 +328,12 @@ flutter build ios
 
 ## Как тестировать
 
-Юнит-тесты курса, `packages/courses/test/`:
+Юнит-тесты курса, `packages/features/courses/test/`:
 
 - `learner_path_test.dart` — шесть курсов, открыт только первый этап, сдвиг этапа не открывает соседний курс, закрытие одного курса оставляет остальные на «Разобрать», путь пройден только после закрытия всех шести.
 - `stage_work_test.dart` — куратор курса закрывает этап, ведущий нет, тексты реплик Марии, Олега и Павла, в том числе сдача с замечанием.
 
-Виджет-тесты корня, `test/widget_test.dart`:
+Виджет-тесты приложения, `apps/black_mentor_platform/test/widget_test.dart`:
 
 - пустой вход остаётся на `/login` с текстом «Введите почту и пароль»;
 - сид открывает путь, на нём видны «Виды требований», «Базы данных» и «Итоговая спецификация», вкладки «Ассистент» нет;
@@ -319,9 +341,9 @@ flutter build ios
 - у Ирины есть «Встречи», у Марии её нет, экрана «Цели» нет;
 - верный SQL Павел закрывает репликой в своей переписке, в переписке Ирины этой реплики нет.
 
-Интеграционные тесты, `integration_test/path_flow_test.dart`: вход сидом, закрытый поздний этап, закрытие этапа куратором, время встреч ведущего, открытие сданного этапа не переносит место на пути.
+Интеграционные тесты, `apps/black_mentor_platform/integration_test/path_flow_test.dart`: вход сидом, закрытый поздний этап, закрытие этапа куратором, время встреч ведущего, открытие сданного этапа не переносит место на пути.
 
-`ios/RunnerTests/RunnerTests.swift` из `flutter test` не запускается.
+`apps/black_mentor_platform/ios/RunnerTests/RunnerTests.swift` из `flutter test` не запускается.
 
 Правило `.cursor/rules/50-feature-tests.mdc` применяется всегда. Новое поведение сопровождается юнит-тестом в `test/` того пакета, где лежит модуль. Пользовательский поток сопровождается тестом в `integration_test/`. Мелкий рефакторинг и багфикс новых тестов не требуют. Как судить прогон, задаёт `.cursor/rules/30-testing-verification.mdc`: смотреть полный вывод `dart analyze` и `flutter test` и прямо писать, что не запускалось.
 
@@ -329,26 +351,28 @@ flutter build ios
 
 | Путь | Что это |
 | --- | --- |
-| `lib/main.dart` | `main`, запуск `MentorApp` |
-| `lib/app.dart` | Сессия, путь, инбокс, `MaterialApp.router` |
-| `lib/router.dart` | Маршруты, вкладки, запись сдачи в ленту |
-| `packages/courses/lib/src/` | Каталог, путь, экраны, упражнения, `buildClose` |
-| `packages/auth/lib/src/` | Аккаунт, сессия, вход, регистрация |
-| `packages/mentors/lib/src/` | Четыре человека и их экраны |
-| `packages/mentorship/lib/src/current_pair.dart` | Константа пары `irina` |
-| `packages/messages/lib/src/` | Лента и экран переписки |
-| `packages/sessions/lib/src/` | Три встречи и экран |
-| `packages/profile/lib/src/profile_page.dart` | Профиль |
-| `packages/shell/lib/src/` | Тема и общие виджеты |
-| `packages/core/lib/core.dart` | Пустая библиотека |
-| `test/widget_test.dart` | Виджет-тесты входа и пути |
-| `integration_test/path_flow_test.dart` | Поток пути |
-| `packages/courses/test/` | Тесты `LearnerPath` и `buildClose` |
-| `pubspec.yaml` | Workspace, зависимости, скрипты Melos |
+| `apps/black_mentor_platform/lib/main.dart` | `main`, запуск `MentorApp` |
+| `apps/black_mentor_platform/lib/app.dart` | Сессия, путь, инбокс, `MaterialApp.router` |
+| `apps/black_mentor_platform/lib/router.dart` | Маршруты, вкладки, запись сдачи в ленту |
+| `packages/features/courses/lib/src/` | `model`, `repository` (`courseCatalog`), `cubit` (`LearnerPath`), `screen`, `widgets`, `utils` (`buildClose`) |
+| `packages/features/auth/lib/src/` | `model` аккаунта, `cubit` сессии, `screen` входа и регистрации, `widgets` |
+| `packages/features/mentors/lib/src/` | `model` четырёх человек и `screen` |
+| `packages/features/mentorship/lib/src/model/current_pair.dart` | Константа пары `irina` |
+| `packages/features/messages/lib/src/` | `model` реплик, `cubit` ленты, `screen` переписки |
+| `packages/features/sessions/lib/src/` | `model` трёх встреч и `screen` |
+| `packages/features/profile/lib/src/screen/profile_page.dart` | Профиль |
+| `packages/shared/shell/lib/src/` | `utils` темы и `widgets` каркаса |
+| `packages/shared/core/lib/core.dart` | Пустая библиотека |
+| `apps/black_mentor_platform/test/widget_test.dart` | Виджет-тесты входа и пути |
+| `apps/black_mentor_platform/integration_test/path_flow_test.dart` | Поток пути |
+| `packages/features/courses/test/` | Тесты `LearnerPath` и `buildClose` |
+| `pubspec.yaml` | Явный список workspace и скрипты Melos |
+| `apps/black_mentor_platform/pubspec.yaml` | Зависимости приложения |
 | `pubspec.lock` | Зафиксированные версии, включая `go_router` 17.5.0 |
+| `ci/build_web.sh` | `flutter pub get` в корне и `flutter build web` приложения |
 | `.cursor/rules/` | Правила агентов |
-| `.github/workflows/deploy.yml` | Сборка web и GitHub Pages только на push в `develop`. `actions/checkout`, `actions/upload-pages-artifact` и `actions/deploy-pages` — v5 |
-| `android/`, `ios/`, `web/` | Платформенные проекты |
+| `.github/workflows/deploy.yml` | Сборка web и GitHub Pages только на push в `develop`. Вызывает `ci/build_web.sh`. `actions/checkout`, `actions/upload-pages-artifact` и `actions/deploy-pages` — v5 |
+| `apps/black_mentor_platform/android/`, `ios/`, `web/` | Платформенные проекты |
 | `.vscode/launch.json` | Три конфигурации запуска |
 | `LICENSE` | Apache 2.0 |
 
@@ -377,13 +401,11 @@ flutter build ios
 | Ветка | Что в ней |
 | --- | --- |
 | `main` | Лицензия и `.gitignore` |
-| `develop` до этого pull request | Сетка из четырёх курсов про разговор с ментором, вкладки «Курсы», «Менторы», «Ассистент», «Профиль», пакеты `assistant`, `goals`, `assessments`, `lessons`, `materials`. README там описывает счётчик шаблона `flutter create` и к коду `develop` уже не относится. Выкладка Pages — только push в `develop`, actions v5 (`6368a5b`). |
-| `feature/first_demo` | Путь системного аналитика и README этого пути. Кончик — `21c87a6`, merge pull request #2, внутри него `2678639` («Describe the systems-analyst path in README.md»). Workflow этой ветки по-прежнему пушит `feature/first_demo` и по `workflow_dispatch`, клонирует ветку и использует `actions/upload-pages-artifact@v3` и `actions/deploy-pages@v4`. |
-| это дерево | Merge `21c87a6` в `6368a5b`: путь и README пути, workflow `develop` |
+| `develop` (`b120f44`) | Путь системного аналитика. Пакеты лежат плоско в `packages/*`, приложение — в корне. Выкладка Pages — только push в `develop`. |
+| `feature/first_demo` | Тот же путь до переноса на `develop`. Кончик — `21c87a6`. Workflow этой ветки по-прежнему пушит `feature/first_demo` и по `workflow_dispatch`, клонирует ветку и использует `actions/upload-pages-artifact@v3` и `actions/deploy-pages@v4`. |
+| это дерево | Тот же путь, файлы разложены в `apps`, `packages/features` и `packages/shared`. Поведение шести курсов не менялось. |
 
-Общий предок `develop` и `feature/first_demo` — `79ff8d8`, «add mock mentor, session, chat, goals, and assistant screens». Дальше `feature/first_demo` заменила сетку курсов путём (`c1d1c6f`, «Путь системного аналитика вместо сетки курсов») и описала путь в README (`2678639`). `origin/develop` на `6368a5b` эту замену не содержит. Это дерево её содержит.
-
-После merge этого дерева в `develop` новую работу ответвляют от `develop`. Сборка из `main` не получится: там нет `pubspec.yaml` и `lib/`.
+После merge этого дерева в `develop` новую работу ответвляют от `develop`. Сборка из `main` не получится: там нет `pubspec.yaml`.
 
 ## Как поддерживается README
 
@@ -407,15 +429,13 @@ README обновляет агент в том же изменении, кото
 
 Дата: 16 декабря 2026 (Europe/Moscow).
 
-Этот текст описывает merge `feature/first_demo` (`21c87a6`) в `develop` (`6368a5b`). В дереве путь системного аналитика: шесть курсов открыты сразу, этапы одного курса идут по порядку, этап закрывает куратор курса, ведущий этап не закрывает. README пути пришёл коммитом `2678639` и входит в `21c87a6` (merge pull request #2).
+В дереве путь системного аналитика с `develop` (`b120f44`): шесть курсов открыты сразу, этапы одного курса идут по порядку, этап закрывает куратор курса, ведущий этап не закрывает. Файлы разложены как воркспейс: приложение в `apps/black_mentor_platform`, фичи в `packages/features`, оболочка и пустой `core` в `packages/shared`. Отдельного `melos.yaml` нет. Своих пакетов `domain` и `data` у приложения нет.
 
-Выкладка в этом дереве — workflow `develop`: push только в `develop`, `actions/checkout@v5`, `actions/upload-pages-artifact@v5`, `actions/deploy-pages@v5`.
+Выкладка — workflow `develop`: push только в `develop`, скрипт `ci/build_web.sh`, `actions/checkout@v5`, `actions/upload-pages-artifact@v5`, `actions/deploy-pages@v5`. Артефакт — `apps/black_mentor_platform/build/web`.
 
-`origin/develop` до merge этого pull request по-прежнему держит сетку курсов. Его README рассказывает про счётчик. Счётчика нет ни там, ни здесь: `_counter` был в `lib/main.dart` шаблона `flutter create` (коммит `dd034ad`) и оставался единственным экраном, когда русский README писали на `develop` (коммит `39831ef`). Шаблонный английский README из `flutter create` слова counter не содержит.
+Бэкенда нет. Файла Figma нет. Пакета `flutter_bloc` нет.
 
-Бэкенда нет. Файла Figma нет. `flutter analyze` и `flutter test` при составлении этого раздела не запускались.
-
-Ближайший источник правды по поведению — `packages/courses/lib/src/learner_path.dart`, `stage_work.dart`, `stage_practice.dart` и `lib/router.dart`.
+Ближайший источник правды по поведению — `packages/features/courses/lib/src/cubit/learner_path.dart`, `utils/stage_work.dart`, `widgets/stage_practice.dart` и `apps/black_mentor_platform/lib/router.dart`.
 
 ## Лицензия
 

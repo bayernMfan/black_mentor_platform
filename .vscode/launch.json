@@ -5,21 +5,21 @@
       "name": "Web (Chrome)",
       "type": "dart",
       "request": "launch",
-      "program": "lib/main.dart",
+      "program": "apps/black_mentor_platform/lib/main.dart",
       "deviceId": "chrome"
     },
     {
       "name": "Android (Pixel 10 Pro)",
       "type": "dart",
       "request": "launch",
-      "program": "lib/main.dart",
+      "program": "apps/black_mentor_platform/lib/main.dart",
       "emulatorId": "Pixel_10_Pro"
     },
     {
       "name": "iOS Simulator",
       "type": "dart",
       "request": "launch",
-      "program": "lib/main.dart",
+      "program": "apps/black_mentor_platform/lib/main.dart",
       "emulatorId": "apple_ios_simulator"
     }
   ]

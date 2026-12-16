@@ -1,46 +1,28 @@
-name: black_mentor_platform
-description: Mentorship platform.
+name: black_mentor_workspace
+description: Workspace for the mentorship platform.
 publish_to: none
-version: 1.0.0+1
 
 environment:
   sdk: ^3.14.3
 
 workspace:
-  - packages/*
-
-dependencies:
-  flutter:
-    sdk: flutter
-  material_ui: ^1.1.0
-  go_router: ^17.0.0
-  auth:
-    path: packages/auth
-  courses:
-    path: packages/courses
-  profile:
-    path: packages/profile
-  shell:
-    path: packages/shell
-  mentorship:
-    path: packages/mentorship
-  mentors:
-    path: packages/mentors
-  sessions:
-    path: packages/sessions
-  messages:
-    path: packages/messages
+  - apps/black_mentor_platform
+  - packages/shared/core
+  - packages/shared/shell
+  - packages/features/auth
+  - packages/features/courses
+  - packages/features/mentors
+  - packages/features/mentorship
+  - packages/features/messages
+  - packages/features/profile
+  - packages/features/sessions
 
 dev_dependencies:
-  flutter_test:
-    sdk: flutter
-  integration_test:
-    sdk: flutter
   flutter_lints: ^6.0.0
   melos: ^8.0.0
 
 melos:
-  useRootAsPackage: true
+  useRootAsPackage: false
   scripts:
     analyze:
       exec:
@@ -50,6 +32,3 @@ melos:
         command: flutter test
       packageFilters:
         dirExists: test
-
-flutter:
-  uses-material-design: true

@@ -23,11 +23,10 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
-      - run: flutter pub get
-      - run: flutter build web --release --base-href "/${{ github.event.repository.name }}/"
+      - run: sh ci/build_web.sh "/${{ github.event.repository.name }}/"
       - uses: actions/upload-pages-artifact@v5
         with:
-          path: build/web
+          path: apps/black_mentor_platform/build/web
 
   deploy:
     needs: build
