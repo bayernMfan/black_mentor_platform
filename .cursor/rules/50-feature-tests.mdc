@@ -1,0 +1,24 @@
+---
+description: Add unit tests for new substantial functionality and integration tests for user flows in the same change
+alwaysApply: true
+---
+
+# Tests land with the change
+
+No git hook and no webhook. A hook cannot judge whether a change is a new feature, a user flow, or a small fix. The agent making the change decides, and adds the tests in that same change when the criteria below match.
+
+## Add tests when the change does any of this
+
+- Substantial functionality: a new feature or other new behavior. Add unit tests that cover that behavior. Put them in the package's `test/` directory, next to the module.
+- A user flow: someone can walk the new or changed path through the app. Add an integration test that walks it. Put it in `integration_test/` of the app that owns the flow.
+
+A change that adds substantial functionality and a user flow needs both, in that same change. Do not leave either test for a follow-up.
+
+Run `dart analyze` and `flutter test`. When the change has a flow, run `flutter test -d flutter-tester integration_test`. This repo has no desktop runner, and a web device cannot run these tests. Rule `30-testing-verification.mdc` still applies to how those runs are judged.
+
+## Do not require new tests for
+
+- A small refactor that does not change behavior.
+- A bugfix.
+
+Small refactors and bugfixes do not require new tests.
