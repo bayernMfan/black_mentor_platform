@@ -45,7 +45,8 @@ class _StagePageState extends State<StagePage> {
       }
       final int index = stageIndex(widget.stageId);
       final LearnerPath path = PathScope.of(context);
-      if (!path.isStageOpen(widget.email, widget.courseId, index)) {
+      if (path.stageState(widget.email, widget.courseId, index) !=
+          StageState.current) {
         return;
       }
       path.touch(widget.email, widget.courseId);

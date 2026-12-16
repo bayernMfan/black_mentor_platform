@@ -21,13 +21,13 @@ const List<MentorSession> sessionCatalog = [
   ),
   MentorSession(
     mentorId: 'irina',
-    when: 'Следующий вторник, 19:00',
+    when: 'вторник, 19:00',
     topic: 'Черновик спецификации',
     status: 'Запланирована',
   ),
   MentorSession(
     mentorId: 'irina',
-    when: 'Прошлая среда, 18:00',
+    when: 'среда, 18:00',
     topic: 'Старт пути',
     status: 'Прошла',
   ),
