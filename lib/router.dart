@@ -1,8 +1,5 @@
-import 'package:assessments/assessments.dart';
-import 'package:assistant/assistant.dart';
 import 'package:auth/auth.dart';
 import 'package:courses/courses.dart';
-import 'package:goals/goals.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mentors/mentors.dart';
@@ -13,28 +10,32 @@ import 'package:sessions/sessions.dart';
 import 'package:shell/shell.dart';
 
 const List<ShellTab> _tabs = [
-  ShellTab(label: 'Курсы', icon: Icons.grid_view_rounded),
+  ShellTab(label: 'Путь', icon: Icons.route_outlined),
   ShellTab(label: 'Менторы', icon: Icons.people_outline),
-  ShellTab(label: 'Ассистент', icon: Icons.auto_awesome_outlined),
   ShellTab(label: 'Профиль', icon: Icons.person_outline),
 ];
 
-const List<String> _tabPaths = ['/courses', '/mentors', '/assistant', '/profile'];
+const List<String> _tabPaths = ['/path', '/mentors', '/profile'];
 
 int _shellIndex(String path) {
-  if (path.startsWith('/assistant')) {
-    return 2;
-  }
   if (path.startsWith('/profile')) {
-    return 3;
+    return 2;
   }
   if (path.startsWith('/mentor') ||
       path.startsWith('/sessions') ||
-      path.startsWith('/messages') ||
-      path.startsWith('/goals')) {
+      path.startsWith('/messages')) {
     return 1;
   }
   return 0;
+}
+
+String _email(Session session) => session.current?.email ?? '';
+
+String _leadLine() {
+  final Mentor? lead = mentorById(CurrentPair.mentorId);
+  final MentorSession? next = nextSessionFor(CurrentPair.mentorId);
+  final String when = next?.when ?? 'встреча не назначена';
+  return '${lead?.name ?? 'Ведущий ментор'} · $when';
 }
 
 GoRouter createRouter(Session session) {
@@ -49,7 +50,7 @@ GoRouter createRouter(Session session) {
         return '/login';
       }
       if (signedIn && authRoute) {
-        return '/courses';
+        return '/path';
       }
       return null;
     },
@@ -77,26 +78,85 @@ GoRouter createRouter(Session session) {
         },
         routes: [
           GoRoute(
-            path: '/courses',
+            path: '/path',
             builder: (BuildContext context, GoRouterState state) {
-              return CoursesPage(onOpen: (String id) => context.push('/courses/$id'));
+              return PathPage(
+                email: _email(session),
+                leadLine: _leadLine(),
+                onLead: () => context.push('/mentors/${CurrentPair.mentorId}'),
+                onOpenCourse: (String id) => context.push('/path/$id'),
+                onOpenStage: (String courseId, String stageId) {
+                  context.push('/path/$courseId/$stageId');
+                },
+              );
             },
             routes: [
               GoRoute(
-                path: ':id',
+                path: ':courseId',
                 builder: (BuildContext context, GoRouterState state) {
-                  final String id = state.pathParameters['id'] ?? '';
+                  final String id = state.pathParameters['courseId'] ?? '';
+                  final Course? course = courseById(id);
+                  final Mentor? curator = mentorById(course?.curatorId ?? '');
                   return CoursePage(
+                    email: _email(session),
                     courseId: id,
+                    curatorName: curator?.name ?? '',
                     onBack: () => context.pop(),
-                    onOpenQuiz: () => context.push('/courses/$id/quiz'),
+                    onCurator: () {
+                      final String curatorId = course?.curatorId ?? '';
+                      if (curatorId.isEmpty) {
+                        return;
+                      }
+                      context.push('/mentors/$curatorId');
+                    },
+                    onOpenStage: (String stageId) =>
+                        context.push('/path/$id/$stageId'),
                   );
                 },
                 routes: [
                   GoRoute(
-                    path: 'quiz',
+                    path: ':stageId',
                     builder: (BuildContext context, GoRouterState state) {
-                      return QuizPage(onBack: () => context.pop());
+                      final String courseId =
+                          state.pathParameters['courseId'] ?? '';
+                      final String stageId =
+                          state.pathParameters['stageId'] ?? '';
+                      return StagePage(
+                        email: _email(session),
+                        courseId: courseId,
+                        stageId: stageId,
+                        leadMentorId: CurrentPair.mentorId,
+                        onBack: () => context.pop(),
+                        onOpenStage: (String nextId) {
+                          context.push('/path/$courseId/$nextId');
+                        },
+                        onMeetLead: () => context.push('/sessions'),
+                        onClosed: (StageClose close) {
+                          if (close.curatorId == CurrentPair.mentorId) {
+                            return;
+                          }
+                          final Inbox inbox = InboxScope.of(context);
+                          final String email = _email(session);
+                          if (close.studentText.isNotEmpty) {
+                            inbox.append(
+                              email,
+                              close.curatorId,
+                              ChatLine(
+                                fromMentor: false,
+                                text: close.studentText,
+                              ),
+                            );
+                          }
+                          inbox.append(
+                            email,
+                            close.curatorId,
+                            ChatLine(
+                              fromMentor: true,
+                              text: close.curatorReply,
+                            ),
+                          );
+                        },
+                      );
                     },
                   ),
                 ],
@@ -108,8 +168,6 @@ GoRouter createRouter(Session session) {
             builder: (BuildContext context, GoRouterState state) {
               return MentorsPage(
                 onOpen: (String id) => context.push('/mentors/$id'),
-                onMessages: () => context.push('/messages/${CurrentPair.mentorId}'),
-                onGoals: () => context.push('/goals'),
               );
             },
             routes: [
@@ -122,7 +180,6 @@ GoRouter createRouter(Session session) {
                     onBack: () => context.pop(),
                     onSessions: () => context.push('/sessions'),
                     onMessages: () => context.push('/messages/$id'),
-                    onGoals: () => context.push('/goals'),
                   );
                 },
               ),
@@ -138,19 +195,11 @@ GoRouter createRouter(Session session) {
             path: '/messages/:id',
             builder: (BuildContext context, GoRouterState state) {
               final String id = state.pathParameters['id'] ?? '';
-              return MessagesPage(mentorId: id, onBack: () => context.pop());
-            },
-          ),
-          GoRoute(
-            path: '/goals',
-            builder: (BuildContext context, GoRouterState state) {
-              return GoalsPage(onBack: () => context.pop());
-            },
-          ),
-          GoRoute(
-            path: '/assistant',
-            builder: (BuildContext context, GoRouterState state) {
-              return const AssistantPage();
+              return MessagesPage(
+                email: _email(session),
+                mentorId: id,
+                onBack: () => context.pop(),
+              );
             },
           ),
           GoRoute(
