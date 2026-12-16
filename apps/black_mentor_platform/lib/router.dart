@@ -11,19 +11,23 @@ import 'package:shell/shell.dart';
 
 const List<ShellTab> _tabs = [
   ShellTab(label: 'Путь', icon: Icons.route_outlined),
+  ShellTab(label: 'Материалы', icon: Icons.menu_book_outlined),
   ShellTab(label: 'Менторы', icon: Icons.people_outline),
   ShellTab(label: 'Профиль', icon: Icons.person_outline),
 ];
 
-const List<String> _tabPaths = ['/path', '/mentors', '/profile'];
+const List<String> _tabPaths = ['/path', '/materials', '/mentors', '/profile'];
 
 int _shellIndex(String path) {
   if (path.startsWith('/profile')) {
-    return 2;
+    return 3;
   }
   if (path.startsWith('/mentor') ||
       path.startsWith('/sessions') ||
       path.startsWith('/messages')) {
+    return 2;
+  }
+  if (path.startsWith('/materials')) {
     return 1;
   }
   return 0;
@@ -155,6 +159,48 @@ GoRouter createRouter(Session session) {
                               text: close.curatorReply,
                             ),
                           );
+                        },
+                      );
+                    },
+                  ),
+                ],
+              ),
+            ],
+          ),
+          GoRoute(
+            path: '/materials',
+            builder: (BuildContext context, GoRouterState state) {
+              return MaterialsPage(
+                onOpenCourse: (String id) => context.push('/materials/$id'),
+              );
+            },
+            routes: [
+              GoRoute(
+                path: ':courseId',
+                builder: (BuildContext context, GoRouterState state) {
+                  final String id = state.pathParameters['courseId'] ?? '';
+                  return CourseMaterialsPage(
+                    courseId: id,
+                    onBack: () => context.pop(),
+                    onOpenStage: (String stageId) {
+                      context.push('/materials/$id/$stageId');
+                    },
+                  );
+                },
+                routes: [
+                  GoRoute(
+                    path: ':stageId',
+                    builder: (BuildContext context, GoRouterState state) {
+                      final String courseId =
+                          state.pathParameters['courseId'] ?? '';
+                      final String stageId =
+                          state.pathParameters['stageId'] ?? '';
+                      return StageMaterialPage(
+                        courseId: courseId,
+                        stageId: stageId,
+                        onBack: () => context.pop(),
+                        onOpenStage: () {
+                          context.push('/path/$courseId/$stageId');
                         },
                       );
                     },
