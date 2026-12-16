@@ -3,10 +3,17 @@ import 'package:mentors/mentors.dart';
 import 'package:shell/shell.dart';
 
 import 'chat_line.dart';
+import 'inbox_scope.dart';
 
 class MessagesPage extends StatefulWidget {
-  const MessagesPage({required this.mentorId, required this.onBack, super.key});
+  const MessagesPage({
+    required this.email,
+    required this.mentorId,
+    required this.onBack,
+    super.key,
+  });
 
+  final String email;
   final String mentorId;
   final VoidCallback onBack;
 
@@ -15,7 +22,6 @@ class MessagesPage extends StatefulWidget {
 }
 
 class _MessagesPageState extends State<MessagesPage> {
-  late final List<ChatLine> _lines = List<ChatLine>.of(threadFor(widget.mentorId));
   final TextEditingController _draft = TextEditingController();
 
   @override
@@ -29,18 +35,25 @@ class _MessagesPageState extends State<MessagesPage> {
     if (text.isEmpty) {
       return;
     }
-    setState(() {
-      _lines.add(ChatLine(fromMentor: false, text: text));
-      _draft.clear();
-    });
+    InboxScope.of(context).append(
+      widget.email,
+      widget.mentorId,
+      ChatLine(fromMentor: false, text: text),
+    );
+    _draft.clear();
   }
 
   @override
   Widget build(BuildContext context) {
     final Mentor? mentor = mentorById(widget.mentorId);
+    final List<ChatLine> lines = InboxScope.of(context)
+        .lines(widget.email, widget.mentorId);
     return Column(
       children: [
-        MentorTitleBar(title: mentor?.name ?? 'Переписка', onBack: widget.onBack),
+        MentorTitleBar(
+          title: mentor?.name ?? 'Переписка',
+          onBack: widget.onBack,
+        ),
         Expanded(
           child: Align(
             alignment: Alignment.topCenter,
@@ -49,7 +62,7 @@ class _MessagesPageState extends State<MessagesPage> {
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
                 children: [
-                  for (final ChatLine line in _lines) ...[
+                  for (final ChatLine line in lines) ...[
                     Align(
                       alignment: line.fromMentor
                           ? Alignment.centerLeft
@@ -58,7 +71,9 @@ class _MessagesPageState extends State<MessagesPage> {
                         constraints: const BoxConstraints(maxWidth: 280),
                         child: DecoratedBox(
                           decoration: BoxDecoration(
-                            color: line.fromMentor ? Colors.white : MentorColors.ink,
+                            color: line.fromMentor
+                                ? Colors.white
+                                : MentorColors.ink,
                             borderRadius: BorderRadius.circular(12),
                           ),
                           child: Padding(
@@ -68,7 +83,9 @@ class _MessagesPageState extends State<MessagesPage> {
                               style: TextStyle(
                                 fontSize: 14,
                                 height: 1.2,
-                                color: line.fromMentor ? MentorColors.ink : Colors.white,
+                                color: line.fromMentor
+                                    ? MentorColors.ink
+                                    : Colors.white,
                               ),
                             ),
                           ),
@@ -106,7 +123,9 @@ class _MessagesPageState extends State<MessagesPage> {
                           decoration: const InputDecoration(
                             hintText: 'Сообщение',
                             border: InputBorder.none,
-                            contentPadding: EdgeInsets.symmetric(horizontal: 12),
+                            contentPadding: EdgeInsets.symmetric(
+                              horizontal: 12,
+                            ),
                             isCollapsed: true,
                           ),
                         ),

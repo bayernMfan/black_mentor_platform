@@ -30,10 +30,8 @@ class _LoginPageState extends State<LoginPage> {
       setState(() => _error = 'Введите почту и пароль');
       return;
     }
-    final bool ok = SessionScope.of(context).signIn(
-      email: _email.text,
-      password: _password.text,
-    );
+    final bool ok = SessionScope.of(context)
+        .signIn(email: _email.text, password: _password.text);
     if (!ok) {
       setState(() => _error = 'Неверная почта или пароль');
     }
@@ -66,11 +64,23 @@ class _LoginPageState extends State<LoginPage> {
                       hint: 'Пароль',
                       obscure: true,
                     ),
+                    const SizedBox(height: 12),
+                    const Text(
+                      'mentor@blackmentor.dev\nПароль: mentor',
+                      style: TextStyle(
+                        fontSize: 14,
+                        height: 1.2,
+                        color: MentorColors.muted,
+                      ),
+                    ),
                     if (_error != null) ...[
                       const SizedBox(height: 12),
                       Text(
                         _error!,
-                        style: const TextStyle(fontSize: 14, color: MentorColors.ink),
+                        style: const TextStyle(
+                          fontSize: 14,
+                          color: MentorColors.ink,
+                        ),
                       ),
                     ],
                     const SizedBox(height: 16),

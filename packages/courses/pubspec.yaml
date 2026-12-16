@@ -1,5 +1,5 @@
 name: courses
-description: Course list and course screen.
+description: The systems-analyst path, its courses, and stages.
 publish_to: none
 resolution: workspace
 version: 0.0.1
@@ -11,9 +11,5 @@ dependencies:
   flutter:
     sdk: flutter
   material_ui: ^1.1.0
-  materials:
-    path: ../materials
-  lessons:
-    path: ../lessons
   shell:
     path: ../shell

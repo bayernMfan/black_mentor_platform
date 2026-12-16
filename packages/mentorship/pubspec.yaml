@@ -1,5 +1,5 @@
 name: mentorship
-description: The current mentor and learner pair.
+description: The lead mentor paired with the learner.
 publish_to: none
 resolution: workspace
 version: 0.0.1
@@ -10,6 +10,3 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  material_ui: ^1.1.0
-  shell:
-    path: ../shell

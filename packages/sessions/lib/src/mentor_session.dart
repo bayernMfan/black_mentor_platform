@@ -15,20 +15,20 @@ class MentorSession {
 const List<MentorSession> sessionCatalog = [
   MentorSession(
     mentorId: 'irina',
-    when: 'Четверг, 18:00',
-    topic: 'Первый разговор',
+    when: 'четверг, 18:00',
+    topic: 'Где я на пути',
     status: 'Скоро',
   ),
   MentorSession(
     mentorId: 'irina',
     when: 'Следующий вторник, 19:00',
-    topic: 'Разбор цели на неделю',
+    topic: 'Черновик спецификации',
     status: 'Запланирована',
   ),
   MentorSession(
     mentorId: 'irina',
     when: 'Прошлая среда, 18:00',
-    topic: 'Знакомство',
+    topic: 'Старт пути',
     status: 'Прошла',
   ),
 ];

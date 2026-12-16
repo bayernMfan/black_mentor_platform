@@ -1,26 +1,33 @@
-import 'package:lessons/lessons.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:materials/materials.dart';
 import 'package:shell/shell.dart';
 
 import 'course.dart';
 import 'course_catalog.dart';
+import 'learner_path.dart';
+import 'path_scope.dart';
 
 class CoursePage extends StatelessWidget {
   const CoursePage({
+    required this.email,
     required this.courseId,
+    required this.curatorName,
     required this.onBack,
-    required this.onOpenQuiz,
+    required this.onCurator,
+    required this.onOpenStage,
     super.key,
   });
 
+  final String email;
   final String courseId;
+  final String curatorName;
   final VoidCallback onBack;
-  final VoidCallback onOpenQuiz;
+  final VoidCallback onCurator;
+  final ValueChanged<String> onOpenStage;
 
   @override
   Widget build(BuildContext context) {
     final Course? course = courseById(courseId);
+    final LearnerPath path = PathScope.of(context);
     return Column(
       children: [
         MentorTitleBar(title: 'Курс', onBack: onBack),
@@ -34,7 +41,7 @@ class CoursePage extends StatelessWidget {
                     child: ListView(
                       padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
                       children: [
-                        _Panel(
+                        MentorPanel(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
@@ -47,15 +54,7 @@ class CoursePage extends StatelessWidget {
                                   color: MentorColors.ink,
                                 ),
                               ),
-                              const SizedBox(height: 16),
-                              DecoratedBox(
-                                decoration: BoxDecoration(
-                                  color: course.swatch,
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                                child: const SizedBox(height: 180, width: double.infinity),
-                              ),
-                              const SizedBox(height: 16),
+                              const SizedBox(height: 12),
                               Text(
                                 course.summary,
                                 style: const TextStyle(
@@ -64,49 +63,26 @@ class CoursePage extends StatelessWidget {
                                   color: MentorColors.ink,
                                 ),
                               ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(height: 20),
-                        _Panel(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              const Text(
-                                'Уроки',
-                                style: TextStyle(
-                                  fontSize: 20,
-                                  height: 1.2,
-                                  fontWeight: FontWeight.w600,
-                                  color: MentorColors.ink,
-                                ),
+                              const SizedBox(height: 12),
+                              MentorButton(
+                                label: 'Куратор: $curatorName',
+                                kind: MentorButtonKind.secondary,
+                                onPressed: onCurator,
                               ),
-                              const SizedBox(height: 4),
-                              LessonsList(courseId: course.id),
                             ],
                           ),
                         ),
-                        const SizedBox(height: 20),
-                        _Panel(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              const Text(
-                                'Материалы',
-                                style: TextStyle(
-                                  fontSize: 20,
-                                  height: 1.2,
-                                  fontWeight: FontWeight.w600,
-                                  color: MentorColors.ink,
-                                ),
-                              ),
-                              const SizedBox(height: 4),
-                              MaterialsList(materials: course.materials),
-                            ],
+                        const SizedBox(height: 16),
+                        for (var index = 0; index < pathStages.length; index++)
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 12),
+                            child: _StageRow(
+                              stage: pathStages[index],
+                              label: path.stageLabel(email, course.id, index),
+                              open: path.isStageOpen(email, course.id, index),
+                              onTap: () => onOpenStage(pathStages[index].id),
+                            ),
                           ),
-                        ),
-                        const SizedBox(height: 20),
-                        MentorButton(label: 'Пробный тест', onPressed: onOpenQuiz),
                       ],
                     ),
                   ),
@@ -117,10 +93,18 @@ class CoursePage extends StatelessWidget {
   }
 }
 
-class _Panel extends StatelessWidget {
-  const _Panel({required this.child});
+class _StageRow extends StatelessWidget {
+  const _StageRow({
+    required this.stage,
+    required this.label,
+    required this.open,
+    required this.onTap,
+  });
 
-  final Widget child;
+  final Stage stage;
+  final String label;
+  final bool open;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -136,7 +120,35 @@ class _Panel extends StatelessWidget {
           ),
         ],
       ),
-      child: Padding(padding: const EdgeInsets.all(16), child: child),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          key: Key('stage-${stage.id}'),
+          onTap: open ? onTap : null,
+          borderRadius: BorderRadius.circular(12),
+          child: Padding(
+            padding: const EdgeInsets.all(12),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    stage.title,
+                    style: const TextStyle(fontSize: 17, color: Colors.black),
+                  ),
+                ),
+                Text(
+                  label,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                    color: MentorColors.ink,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

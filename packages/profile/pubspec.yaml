@@ -13,5 +13,7 @@ dependencies:
   material_ui: ^1.1.0
   auth:
     path: ../auth
+  courses:
+    path: ../courses
   shell:
     path: ../shell
