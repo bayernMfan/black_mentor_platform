@@ -2,8 +2,7 @@ name: Deploy Flutter Web to GitHub Pages
 
 on:
   push:
-    branches: [feature/first_demo]
-  workflow_dispatch:
+    branches: [develop]
 
 permissions:
   contents: read
